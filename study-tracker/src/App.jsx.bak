@@ -1,0 +1,316 @@
+import React, { useState, useEffect } from 'react';
+import CalendarHeatmap from 'react-calendar-heatmap';
+import 'react-calendar-heatmap/dist/styles.css';
+import './App.css';
+
+const SUBJECT_MULTIPLIERS = {
+  "Algorithms": 1.5,
+  "Computer Organization and Architecture (COA)": 1.5,
+  "Theory of Computation (TOC)": 1.5,
+  "Compiler Design (CD)": 1.2,
+  "Databases (DBMS)": 1.2,
+  "Operating Systems (OS)": 1.2,
+  "Computer Networks (CN)": 1.2,
+  "Engineering Mathematics": 1.2,
+  "Digital Logic": 1.0,
+  "Programming and Data Structures (PDS)": 1.0,
+  "General Aptitude (GA)": 1.0
+};
+
+export default function App() {
+  // Navigation Tab State
+  const [activeTab, setActiveTab] = useState('home');
+
+  // LocalStorage States
+  const [logs, setLogs] = useState(() => JSON.parse(localStorage.getItem('studyLogs')) || []);
+  const [tests, setTests] = useState(() => JSON.parse(localStorage.getItem('testLogs')) || []);
+  const [totalXP, setTotalXP] = useState(() => JSON.parse(localStorage.getItem('totalXP')) || 0);
+  const [currentStreak, setCurrentStreak] = useState(() => JSON.parse(localStorage.getItem('currentStreak')) || 0);
+  const [maxStreak, setMaxStreak] = useState(() => JSON.parse(localStorage.getItem('maxStreak')) || 0);
+  const [lastStudyDate, setLastStudyDate] = useState(() => localStorage.getItem('lastStudyDate') || null);
+
+  // Input Forms States
+  const [selectedSubject, setSelectedSubject] = useState(Object.keys(SUBJECT_MULTIPLIERS)[0]);
+  const [minutes, setMinutes] = useState(30);
+  
+  // Test Form States
+  const [testSubject, setTestSubject] = useState(Object.keys(SUBJECT_MULTIPLIERS)[0]);
+  const [testName, setTestName] = useState('');
+  const [totalMarks, setTotalMarks] = useState('');
+  const [obtainedMarks, setObtainedMarks] = useState('');
+
+  // Sync with LocalStorage
+  useEffect(() => {
+    localStorage.setItem('studyLogs', JSON.stringify(logs));
+    localStorage.setItem('testLogs', JSON.stringify(tests));
+    localStorage.setItem('totalXP', JSON.stringify(totalXP));
+    localStorage.setItem('currentStreak', JSON.stringify(currentStreak));
+    localStorage.setItem('maxStreak', JSON.stringify(maxStreak));
+    if (lastStudyDate) localStorage.setItem('lastStudyDate', lastStudyDate);
+  }, [logs, tests, totalXP, currentStreak, maxStreak, lastStudyDate]);
+
+  const level = Math.floor(totalXP / 500) + 1;
+  const progressToNextLevel = (totalXP % 500) / 500 * 100;
+
+  // Streak Logic
+  const calculateStreak = (lastDateStr, currentStrk) => {
+    if (!lastDateStr) return 1;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const lastDate = new Date(lastDateStr);
+    lastDate.setHours(0, 0, 0, 0);
+    
+    const diffTime = today - lastDate;
+    const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) return currentStrk;
+    if (diffDays === 1) return currentStrk + 1;
+    return 1;
+  };
+
+  // Handlers
+  const handleLogSession = (e) => {
+    e.preventDefault();
+    if (!minutes || minutes <= 0) return;
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const xpGained = Math.round(minutes * SUBJECT_MULTIPLIERS[selectedSubject]);
+    const newStreak = calculateStreak(lastStudyDate, currentStreak);
+
+    setCurrentStreak(newStreak);
+    if (newStreak > maxStreak) setMaxStreak(newStreak);
+    setLastStudyDate(todayStr);
+    setTotalXP(prev => prev + xpGained);
+
+    const newLog = {
+      id: Date.now(),
+      date: todayStr,
+      subject: selectedSubject,
+      minutes: parseInt(minutes),
+      xp: xpGained
+    };
+    setLogs([newLog, ...logs]);
+    setMinutes(30);
+  };
+
+  const handleLogTest = (e) => {
+    e.preventDefault();
+    if (!testName || !totalMarks || !obtainedMarks) return;
+
+    const newTest = {
+      id: Date.now(),
+      date: new Date().toISOString().split('T')[0],
+      subject: testSubject,
+      name: testName,
+      total: parseFloat(totalMarks),
+      obtained: parseFloat(obtainedMarks)
+    };
+
+    setTests([newTest, ...tests]);
+    setTestName('');
+    setTotalMarks('');
+    setObtainedMarks('');
+  };
+
+  // Analytics Calculators
+  const getHeatmapData = () => {
+    const dailyTotals = {};
+    logs.forEach(log => { dailyTotals[log.date] = (dailyTotals[log.date] || 0) + log.minutes; });
+    return Object.keys(dailyTotals).map(date => ({ date, count: dailyTotals[date] }));
+  };
+
+  const getSubjectStats = () => {
+    const stats = {};
+    Object.keys(SUBJECT_MULTIPLIERS).forEach(sub => {
+      stats[sub] = { testCount: 0, totalObtained: 0, totalMax: 0 };
+    });
+
+    tests.forEach(test => {
+      if (stats[test.subject]) {
+        stats[test.subject].testCount += 1;
+        stats[test.subject].totalObtained += test.obtained;
+        stats[test.subject].totalMax += test.total;
+      }
+    });
+    return stats;
+  };
+
+  const subjectStats = getSubjectStats();
+  const startDate = new Date();
+  startDate.setFullYear(startDate.getFullYear() - 1);
+
+  return (
+    <div className="dashboard-container">
+      {/* Top Header */}
+      <header className="header">
+        <div>
+          <h1>CS Study Engine</h1>
+          <p className="subtitle">Track consistency, unlock potential</p>
+        </div>
+        <div className="level-badge">Level {level}</div>
+      </header>
+
+      {/* Global Streak Cards */}
+      <div className="stats-grid">
+        <div className="stat-card">
+          <h3>Current Streak</h3>
+          <p className="stat-value highlight">{currentStreak} <span className="stat-label">Days</span></p>
+        </div>
+        <div className="stat-card">
+          <h3>Max Streak</h3>
+          <p className="stat-value">{maxStreak} <span className="stat-label">Days</span></p>
+        </div>
+        <div className="stat-card">
+          <h3>Rank Progression</h3>
+          <p className="stat-value">{totalXP} <span className="stat-label">Total XP</span></p>
+          <div className="progress-bar-container">
+            <div className="progress-bar" style={{ width: `${progressToNextLevel}%` }}></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <nav className="tab-navigation">
+        <button className={activeTab === 'home' ? 'active' : ''} onClick={() => setActiveTab('home')}>📊 Home Dashboard</button>
+        <button className={activeTab === 'study' ? 'active' : ''} onClick={() => setActiveTab('study')}>⏱️ Study Mode</button>
+        <button className={activeTab === 'test' ? 'active' : ''} onClick={() => setActiveTab('test')}>📝 Test Analytics</button>
+      </nav>
+
+      {/* Tab Contents */}
+      <main className="tab-content-area">
+        
+        {/* TAB 1: HOME (Only Visual Contribution Graph) */}
+        {activeTab === 'home' && (
+          <div className="fade-in">
+            <div className="heatmap-section full-width">
+              <h2>Yearly Consistency Matrix</h2>
+              <p className="section-desc">Each block represents daily rigorous hours invested in core theoretical syllabus.</p>
+              <div className="heatmap-wrapper">
+                <CalendarHeatmap
+                  startDate={startDate}
+                  endDate={new Date()}
+                  values={getHeatmapData()}
+                  classForValue={(value) => {
+                    if (!value) return 'color-empty';
+                    if (value.count >= 180) return 'color-scale-4';
+                    if (value.count >= 120) return 'color-scale-3';
+                    if (value.count >= 60) return 'color-scale-2';
+                    return 'color-scale-1';
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: STUDY MODE (Logging and subject list counters) */}
+        {activeTab === 'study' && (
+          <div className="study-grid fade-in">
+            <div className="logger-section">
+              <h2>Log Target Hours</h2>
+              <form onSubmit={handleLogSession} className="logger-form">
+                <div className="form-group">
+                  <label>Syllabus Subject Area</label>
+                  <select value={selectedSubject} onChange={(e) => setSelectedSubject(e.target.value)}>
+                    {Object.keys(SUBJECT_MULTIPLIERS).map(sub => (
+                      <option key={sub} value={sub}>{sub} (x{SUBJECT_MULTIPLIERS[sub]})</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Duration Checked In (Minutes)</label>
+                  <input type="number" value={minutes} onChange={(e) => setMinutes(e.target.value)} min="1" />
+                </div>
+                <button type="submit" className="btn-primary">Lock Session</button>
+              </form>
+            </div>
+
+            <div className="activity-feed">
+              <h2>Recent Study Records</h2>
+              {logs.length === 0 ? <p className="empty-text">No active records logged. Push your limits today!</p> : null}
+              <ul className="log-list">
+                {logs.slice(0, 6).map(log => (
+                  <li key={log.id} className="log-item">
+                    <div className="log-details">
+                      <strong>{log.subject}</strong>
+                      <span>{log.date}</span>
+                    </div>
+                    <div className="log-stats">
+                      <span className="log-mins">{log.minutes} mins</span>
+                      <span className="log-xp">+{log.xp} XP</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: TEST TRACKER */}
+        {activeTab === 'test' && (
+          <div className="test-grid fade-in">
+            <div className="test-form-container">
+              <h2>Add Mock / Sectional Test</h2>
+              <form onSubmit={handleLogTest} className="logger-form">
+                <div className="form-group">
+                  <label>Subject Focus</label>
+                  <select value={testSubject} onChange={(e) => setTestSubject(e.target.value)}>
+                    {Object.keys(SUBJECT_MULTIPLIERS).map(sub => (
+                      <option key={sub} value={sub}>{sub}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Test Name / Series Code</label>
+                  <input type="text" placeholder="e.g. Mock Test 1, PYQ Quiz" value={testName} onChange={(e) => setTestName(e.target.value)} />
+                </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Total Marks</label>
+                    <input type="number" placeholder="100" value={totalMarks} onChange={(e) => setTotalMarks(e.target.value)} />
+                  </div>
+                  <div className="form-group">
+                    <label>Obtained Marks</label>
+                    <input type="number" step="0.01" placeholder="72.5" value={obtainedMarks} onChange={(e) => setObtainedMarks(e.target.value)} />
+                  </div>
+                </div>
+                <button type="submit" className="btn-success">Save Performance Card</button>
+              </form>
+            </div>
+
+            <div className="test-analytics-container">
+              <h2>Subject Metric Sheets ({tests.length} Tests Total)</h2>
+              <div className="table-responsive">
+                <table className="analytics-table">
+                  <thead>
+                    <tr>
+                      <th>Syllabus Subject</th>
+                      <th>Tests Given</th>
+                      <th>Average Score (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.keys(subjectStats).map(sub => {
+                      const data = subjectStats[sub];
+                      const avgPct = data.testCount > 0 ? ((data.totalObtained / data.totalMax) * 100).toFixed(1) : '0.0';
+                      return (
+                        <tr key={sub} className={data.testCount > 0 ? 'active-row' : ''}>
+                          <td>{sub}</td>
+                          <td className="text-center">{data.testCount}</td>
+                          <td className="text-right font-bold" style={{ color: data.testCount > 0 ? '#10b981' : '#64748b' }}>
+                            {avgPct}%
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+}

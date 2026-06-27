@@ -1,0 +1,560 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+* {
+  box-sizing: border-box;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+body {
+  background-color: #0d1117;
+  color: #c9d1d9;
+  margin: 0;
+  padding: 0;
+}
+
+.layout-root {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  min-height: 100vh;
+}
+
+@media (max-width: 992px) {
+  .layout-root {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* SIDEBAR LAYOUT CONFIG */
+.github-sidebar {
+  background-color: #0d1117;
+  padding: 40px 24px;
+  border-right: 1px solid #21262d;
+  display: flex;
+  flex-direction: column;
+}
+
+.avatar-container {
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid #30363d;
+  background: #161b22;
+  margin-bottom: 20px;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.github-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-upload-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #8b949e;
+  cursor: pointer;
+}
+
+.avatar-label-click {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.profile-identity {
+  margin-bottom: 16px;
+}
+.profile-fullname {
+  font-size: 24px;
+  font-weight: 600;
+  color: #c9d1d9;
+  margin: 0;
+}
+.profile-username {
+  font-size: 16px;
+  color: #8b949e;
+  margin: 4px 0 0 0;
+}
+
+.btn-edit-profile {
+  width: 100%;
+  padding: 6px 12px;
+  background-color: #21262d;
+  border: 1px solid #30363d;
+  color: #c9d1d9;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 25px;
+}
+.btn-edit-profile:hover {
+  background-color: #30363d;
+}
+
+/* STREAK SHIELD LAYOUT DESIGN */
+.freeze-status-card {
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 25px;
+}
+.freeze-status-card h4 {
+  font-size: 11px;
+  color: #8b949e;
+  text-transform: uppercase;
+  margin: 0 0 10px 0;
+  letter-spacing: 0.5px;
+}
+.freeze-slots-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.freeze-bubble {
+  font-size: 20px;
+}
+.active-freeze {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px rgba(56, 139, 253, 0.6));
+}
+.spent-freeze {
+  opacity: 0.15;
+  filter: grayscale(100%);
+}
+.freeze-hint {
+  font-size: 12px;
+  color: #8b949e;
+  margin: 0;
+}
+.text-white {
+  color: #f0f6fc;
+}
+
+.sidebar-syllabus-badge-list h4 {
+  font-size: 11px;
+  color: #8b949e;
+  text-transform: uppercase;
+  margin: 0 0 10px 0;
+}
+.node-badge-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.node-badge-row code {
+  font-family: "JetBrains Mono", monospace;
+  color: #58a6ff;
+}
+
+/* CORE SYSTEM WORKSPACE INTERFACE */
+.workspace-container {
+  padding: 40px 32px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.header-hub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #21262d;
+  padding-bottom: 20px;
+  margin-bottom: 25px;
+}
+.brand-title {
+  margin: 0;
+  font-size: 26px;
+  color: #f0f6fc;
+}
+.subtitle {
+  margin: 4px 0 0 0;
+  color: #8b949e;
+  font-size: 14px;
+}
+.level-badge {
+  background: #1f6feb;
+  border: 1px solid #388bfd;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 25px;
+}
+.stat-card {
+  background: #161b22;
+  padding: 20px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+}
+.stat-card h3 {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: #8b949e;
+  text-transform: uppercase;
+}
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.stat-label {
+  font-size: 14px;
+  color: #8b949e;
+}
+.highlight {
+  color: #2ea043;
+}
+.max-highlight {
+  color: #d29922;
+}
+.progress-bar-container {
+  background: #30363d;
+  height: 6px;
+  border-radius: 3px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.progress-bar {
+  background: #1f6feb;
+  height: 100%;
+}
+
+.tab-navigation {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #21262d;
+  margin-bottom: 25px;
+}
+.tab-navigation button {
+  background: transparent;
+  border: none;
+  color: #c9d1d9;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.tab-navigation button:hover {
+  background: #161b22;
+}
+.tab-navigation button.active {
+  border-bottom: 2px solid #f78166;
+  font-weight: 600;
+  color: #f0f6fc;
+}
+
+.summary-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 25px;
+}
+.matrix-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  padding: 16px;
+  border-radius: 6px;
+}
+.matrix-card h4 {
+  margin: 0 0 8px 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #8b949e;
+}
+.matrix-number {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+}
+.matrix-unit {
+  font-size: 12px;
+  color: #8b949e;
+}
+.matrix-text-val {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text-cyan {
+  color: #58a6ff;
+}
+.text-purple {
+  color: #bc8cff;
+}
+.text-green {
+  color: #39d353;
+}
+.text-amber {
+  color: #d29922;
+}
+
+.study-grid,
+.test-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 20px;
+}
+.logger-section,
+.heatmap-section,
+.activity-feed,
+.test-form-container,
+.test-analytics-container {
+  background: #161b22;
+  padding: 24px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+}
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.github-counter-header h2 {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: #c9d1d9;
+}
+.section-desc {
+  color: #8b949e;
+  font-size: 12px;
+  margin: 0 0 16px 0;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #c9d1d9;
+}
+select,
+input {
+  width: 100%;
+  padding: 8px 12px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  color: #c9d1d9;
+  border-radius: 6px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 10px;
+  background-color: #238636;
+  border: 1px solid #2ea043;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background-color: #2ea043;
+}
+.btn-success {
+  width: 100%;
+  padding: 10px;
+  background-color: #1f6feb;
+  border: 1px solid #388bfd;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-success:hover {
+  background-color: #388bfd;
+}
+
+/* RE-ENGINEERED COMPLIANT VISIBILITY MATRIX MODULES */
+.heatmap-wrapper {
+  padding: 12px 0;
+  width: 100%;
+}
+.react-calendar-heatmap {
+  width: 100% !important;
+  display: block;
+}
+.react-calendar-heatmap rect {
+  rx: 2.5px;
+  ry: 2.5px;
+}
+
+/* Fixed vacant slot tiles color to render clearly as light outline grey */
+.react-calendar-heatmap .color-empty {
+  fill: #21262d !important;
+}
+
+/* Premium GitHub Progressive Greens (Lite -> Dark) */
+.react-calendar-heatmap .color-scale-1 {
+  fill: #0e4429 !important;
+}
+.react-calendar-heatmap .color-scale-2 {
+  fill: #006d32 !important;
+}
+.react-calendar-heatmap .color-scale-3 {
+  fill: #26a641 !important;
+}
+.react-calendar-heatmap .color-scale-4 {
+  fill: #39d353 !important;
+}
+.react-calendar-heatmap text {
+  fill: #8b949e;
+  font-size: 8px;
+  font-family: monospace;
+}
+
+/* Activity list logs rules */
+.log-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.log-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #21262d;
+}
+.log-details strong {
+  display: block;
+  color: #c9d1d9;
+  font-size: 14px;
+}
+.log-details span {
+  font-size: 12px;
+  color: #8b949e;
+}
+.log-mins {
+  display: block;
+  font-weight: 600;
+  color: #c9d1d9;
+}
+.log-xp {
+  font-size: 12px;
+  color: #58a6ff;
+  font-family: monospace;
+}
+
+/* Data Tables Analytics configuration sheet */
+.table-responsive {
+  overflow-x: auto;
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.analytics-table th {
+  padding: 8px 12px;
+  color: #8b949e;
+  font-weight: 500;
+  border-bottom: 2px solid #21262d;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.analytics-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #21262d;
+  color: #c9d1d9;
+}
+.analytics-table tr.active-row td:first-child {
+  color: #bc8cff;
+  font-weight: 600;
+}
+.analytics-table tr.full-paper-row td {
+  background: rgba(210, 153, 34, 0.04);
+  color: #d29922;
+}
+
+/* OVERLAY CONFIG */
+.profile-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.profile-modal-box {
+  background: #161b22;
+  padding: 28px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  max-width: 400px;
+  width: 100%;
+}
+.profile-modal-box h3 {
+  margin: 0 0 16px 0;
+  font-size: 18px;
+  color: #f0f6fc;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+.btn-cancel {
+  background: transparent;
+  border: 1px solid #30363d;
+  color: #c9d1d9;
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-modal-save {
+  background: #238636;
+  border: 1px solid #2ea043;
+  color: white;
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.fade-in {
+  animation: fadeIn 0.15s ease-out;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

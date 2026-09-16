@@ -2,7 +2,7 @@
 
 A high-performance, gamified client-side workspace designed for Computer Science graduates and engineering aspirants tracking rigorous syllabus streams. Inspired by the sleek, slate-grey developer aesthetics of GitHub, this engine implements real-time dynamic analytics, weighted target logging, automated performance scaling, and a fail-safe consistency protection mechanism.
 
----
+---   
 
 ## 🛠️ Core Engineering Highlights
 
